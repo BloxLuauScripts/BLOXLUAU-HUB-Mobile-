@@ -1467,87 +1467,20 @@ showPage("1")
 end)
 task.spawn(function()
 	local script = obj_7
-local okGame, gameRef = pcall(function()
-	return game
-end)
-if not okGame or not gameRef then return end
+local function ajustarEscalaMobile(frame)
+	if not frame then return end
 
-local function safeService(name)
-	if type(gameRef.GetService) ~= "function" then
-		return nil
+	local uis = frame:FindFirstChildOfClass("UIScale")
+	if not uis then
+		uis = Instance.new("UIScale")
+		uis.Name = "MobileScale"
+		uis.Parent = frame
 	end
-	local ok, srv = pcall(gameRef.GetService, gameRef, name)
-	return ok and srv or nil
+
+	uis.Scale = 0.65
+	frame.AnchorPoint = Vector2.new(0.5, 0.5)
+	frame.Position = UDim2.new(0.5, 0, 0.5, 0)
 end
-
-local RunService = safeService("RunService")
-local UserInputService = safeService("UserInputService")
-if not RunService or not UserInputService then return end
-
-local root = script and script.Parent
-local targetFrame = nil
-
-if root and root:IsA("GuiObject") then
-	targetFrame = root
-else
-	local gui = root and (root:IsA("ScreenGui") and root or root:FindFirstAncestorOfClass("ScreenGui"))
-	if gui then
-		for _, child in ipairs(gui:GetChildren()) do
-			if child:IsA("Frame") or child:IsA("CanvasGroup") or child:IsA("ImageLabel") then
-				if child.Visible then
-					targetFrame = child
-					break
-				end
-			end
-		end
-	end
-end
-
-if not targetFrame then return end
-
-local uiScale = targetFrame:FindFirstChildOfClass("UIScale")
-if not uiScale then
-	local okScale, newScale = pcall(Instance.new, "UIScale", targetFrame)
-	if okScale and newScale then
-		newScale.Name = "MobileAutoScale"
-		uiScale = newScale
-	end
-end
-
-if not uiScale then return end
-
-local function updateScale()
-	local cam = workspace and workspace.CurrentCamera
-	if not cam then return end
-
-	if UserInputService.TouchEnabled then
-		local vp = cam.ViewportSize
-		local calculatedScale = math.clamp(vp.X / 1100, 0.55, 0.80)
-		uiScale.Scale = calculatedScale
-		targetFrame.AnchorPoint = Vector2.new(0.5, 0.5)
-		targetFrame.Position = UDim2.new(0.5, 0, 0.5, 0)
-	else
-		uiScale.Scale = 1.0
-	end
-end
-
-updateScale()
-
-local conn
-conn = RunService.RenderStepped:Connect(function()
-	if not targetFrame or not targetFrame.Parent then
-		if conn then conn:Disconnect() end
-		return
-	end
-
-	local cam = workspace and workspace.CurrentCamera
-	if cam and UserInputService.TouchEnabled then
-		local expected = math.clamp(cam.ViewportSize.X / 1100, 0.55, 0.80)
-		if math.abs(uiScale.Scale - expected) > 0.01 then
-			updateScale()
-		end
-	end
-end)
 end)
 task.spawn(function()
 	local script = obj_11
